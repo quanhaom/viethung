@@ -13,7 +13,7 @@ function date(s){const m=String(s??'').match(/\b(\d{1,2})[/.\-](\d{1,2})[/.\-](\
 export function parseRegions(r){
  const id=(String(r.student??'').match(/\b\d{4,6}\s*[-–]\s*\d{8}\s*[-–]\s*\d{4,8}\b/)||[])[0];
  const plate=(String(r.plate??'').toUpperCase().match(/\b\d{2}\s*[A-Z]\s*[-. ]?\s*\d{3}\s*[. ]?\s*\d{2}\b/)||[])[0];
- return {studentCode:id?id.replace(/\s/g,'').replace(/–/g,'-'):'',plate:plate?norm(plate):'',day:date(r.studentLogin),studentStart:clock(r.studentLogin,true),teacherStart:clock(r.teacherLogin,true),teacherDay:date(r.teacherLogin),end:clock(r.clock),sessionKm:km(r.sessionKm),sessionTime:clock(r.sessionTime,true),totalKm:km(r.totalKm),totalTime:clock(r.totalTime),remainingKm:km(r.remainingKm),remainingTime:clock(r.remainingTime)};
+ return {studentName:String(r.studentName??'').trim(),studentCode:id?id.replace(/\s/g,'').replace(/–/g,'-'):'',plate:plate?norm(plate):'',day:date(r.studentLogin),studentStart:clock(r.studentLogin,true),teacherStart:clock(r.teacherLogin,true),teacherDay:date(r.teacherLogin),end:clock(r.clock),sessionKm:km(r.sessionKm),sessionTime:clock(r.sessionTime,true),totalKm:km(r.totalKm),totalTime:clock(r.totalTime),remainingKm:km(r.remainingKm),remainingTime:clock(r.remainingTime)};
 }
 export function findSchedule(rows,{day,plate,studentCode,studentStart}){
  if(!day||!plate)return [];

@@ -60,7 +60,7 @@ export default function AuthGate({ children }) {
   const screen = content => (
     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 20 }}>
       <section className="panel" style={{ width: 'min(100%, 420px)' }}>
-        <h1>DriveTrack</h1>{content}
+        <h1>Việt Hưng</h1>{content}
         {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}</p>}
       </section>
     </main>

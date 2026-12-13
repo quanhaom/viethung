@@ -1,0 +1,7 @@
+# Việt Hưng v1.2 – Giáo viên nộp hai ảnh DAT
+
+Nâng cấp từ v1.1: sao lưu source/database, chạy `supabase/009_teacher_two_photos.sql` một lần trên SQL Editor (sau 001–007; 008 chỉ cần nếu bật mail). Chép source mới, giữ `.env.local`, `.git` và package-lock nếu đã có. Chạy `npm install`, `npm test`, `npm run build`. Push main và kiểm tra deployment Vercel. Không đổi environment variables.
+
+Giáo viên đăng nhập, chọn ca của mình, nộp ảnh trước (phiên < 10 phút), đọc OCR và kiểm tra tên học viên, ngày ca, giờ màn hình, thời gian phiên, km và thời gian tích lũy. Lưu ảnh trước. Nộp ảnh sau theo cùng ca và cùng phiên DAT. Không kiểm tra biển số hoặc tên giáo viên trên ảnh. Công = thời gian phiên sau trừ trước, lưu giây và làm tròn phút cho báo cáo hiện có. Km buổi = tổng km sau trừ trước; tiến độ = tổng tích lũy sau. Không yêu cầu admin duyệt. Admin/KTV vẫn có luồng nhập thủ công cũ và xem hai ảnh. Không có kiểm tra hash hay nhận dạng khuôn mặt. Mỗi ca có một học viên; chưa hỗ trợ phiên DAT bị reset giữa buổi hoặc sửa mốc trước đã lưu. Nếu nhập sai mốc trước, liên hệ quản trị viên để xử lý database. Không lưu ảnh thật trước khi thử RLS với hai tài khoản giáo viên khác nhau.
+
+OCR dựa trên một ảnh mẫu, cần xác nhận thủ công. Migration, OCR thực tế, Storage, email và Vite build chưa được xác minh trên môi trường thật. 26 unit test cũ đã chạy thành công; chưa có kiểm thử tích hợp luồng hai ảnh. Có thể phát sinh ảnh mồ côi nếu upload thành công nhưng RPC lỗi.

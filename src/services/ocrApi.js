@@ -1,12 +1,12 @@
 import {parseRegions} from '../datOcr.js';
 // Coordinates relative to the supplied 1280x720 sample; approximate only.
 // No crop includes the displayed teacher name or portrait.
-const regions={student:[180,395,280,40],plate:[220,580,185,48],clock:[950,28,86,41],sessionTime:[670,252,145,31],sessionKm:[670,280,155,29],totalKm:[575,449,164,39],totalTime:[580,491,155,39],remainingKm:[750,448,148,40],remainingTime:[750,490,148,40],studentLogin:[905,464,174,28],teacherLogin:[903,512,184,30]};
+const regions={student:[180,395,280,40],studentName:[182,435,278,36],plate:[220,580,185,48],clock:[950,28,86,41],sessionTime:[670,252,145,31],sessionKm:[670,280,155,29],totalKm:[575,449,164,39],totalTime:[580,491,155,39],remainingKm:[750,448,148,40],remainingTime:[750,490,148,40],studentLogin:[905,464,174,28],teacherLogin:[903,512,184,30]};
 export async function readDAT(file,onProgress=()=>{}){
  const {createWorker,PSM}=await import('tesseract.js');
  const bitmap=await createImageBitmap(file);let worker;
  try{
-  worker=await createWorker('eng',1);await worker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_LINE});
+  worker=await createWorker('vie+eng',1);await worker.setParameters({tessedit_pageseg_mode:PSM.SINGLE_LINE});
   const out={};const entries=Object.entries(regions);
   for(let i=0;i<entries.length;i++){
    const [key,[x,y,w,h]]=entries[i];onProgress(`Đang đọc ảnh (${i+1}/${entries.length})`);
