@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseRegions,findSchedule,workTime,durationMinutes,timestamp} from '../src/datOcr.js';
+const sample={student:'MA HV: 12345-20260830-000001',plate:'99A12345',clock:'23:55',sessionTime:'02:27:45',sessionKm:'105.58 km',totalKm:'476.7 km',totalTime:'10:55',remainingKm:'233.3 km',remainingTime:'13:04',studentLogin:'21:27:38 11/12/2026',teacherLogin:'19:03:01 11/12/2026',teacherName:'WRONG TEACHER'};
+const s={id:'s1',day:'2026-12-11',shift_starts:'18:00:00',shift_ends:'24:00:00',teacher_id:'GV05',vehicles:{plate:'99A-123.45'},students:{code:'12345-20260830-000001'}};
+test('reads session vs cumulative, never reads teacher name',()=>{const r=parseRegions(sample);assert.equal(r.sessionKm,'105.58');assert.equal(r.totalKm,'476.7');assert.equal(r.day,'2026-12-11');assert.equal(r.teacherName,undefined);assert.equal(durationMinutes(r.sessionTime),148);assert.equal(durationMinutes(r.totalTime),655)});
+test('uses teacher in scheduled vehicle slot, not image',()=>{const rows=findSchedule([s,{...s,id:'s2',shift_starts:'12:00:00',shift_ends:'18:00:00',teacher_id:'GV01'}],parseRegions(sample));assert.equal(rows.length,1);assert.equal(rows[0].teacher_id,'GV05')});
+test('different student or date does not match',()=>{assert.equal(findSchedule([s],{...parseRegions(sample),studentCode:'wrong'}).length,0);assert.equal(findSchedule([s],{...parseRegions(sample),day:'2026-12-12'}).length,0)});
+test('sample teacher work rounds to 292 min',()=>assert.equal(workTime(s,'19:03:01','23:55').minutes,292));
+test('midnight maps to next day',()=>{const w=workTime(s,'18:00','00:00');assert.equal(w.minutes,360);assert.equal(new Date(timestamp(s.day,w.endSeconds)).toISOString(),'2026-12-11T17:00:00.000Z')});
+test('rejects stale teacher login, end outside shift',()=>{assert.equal(workTime(s,'12:00','23:55'),null);assert.equal(workTime(s,'20:00','19:00'),null)});
+test('cumulative hours greater than 24 are valid',()=>assert.equal(durationMinutes('40:15'),2415));
+test('unreadable OCR fields blank',()=>{const r=parseRegions({});assert.equal(r.totalKm,'');assert.equal(r.day,'');assert.equal(r.studentCode,'')});

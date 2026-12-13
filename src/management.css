@@ -1,0 +1,28 @@
+.dt-nav { display:block; width:100%; border:0; background:transparent; text-align:left; font-family:inherit; cursor:pointer; }
+.dt-nav:hover { background:#234750; }
+.dt-nav small { opacity:.65; font-size:10px; }
+.dt-toolbar,.dt-actions,.dt-filters,.dt-progress-label { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.dt-toolbar { justify-content:space-between; margin-bottom:16px; }
+.dt-toolbar h3,.dt-toolbar h2 { margin:0; }
+.dt-toolbar p { margin-bottom:0; }
+.dt-btn { border:1px solid #142e36; border-radius:8px; background:#142e36; color:white; padding:9px 13px; font:inherit; font-size:13px; cursor:pointer; }
+.dt-btn.secondary { background:white; color:#334155; border-color:#cbd5e1; }
+.dt-btn:disabled { opacity:.55; cursor:not-allowed; }
+.dt-field input:not([type=checkbox]),.dt-field select,.dt-field textarea,.dt-filters input,.dt-filters select { padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; font-size:14px; background:white; color:#1e293b; min-width:0; }
+.dt-filters input { flex:1 1 180px; }
+.dt-filters select { flex:0 1 auto; max-width:100%; }
+.dt-field { display:grid; gap:6px; align-content:start; font-size:14px; color:#334155; min-width:0; }
+.dt-field small { color:#64748b; }
+.dt-field input[type=checkbox] { width:18px; height:18px; accent-color:#0d9488; }
+.dt-editor { margin-top:22px; border:1px solid #cbd5e1; background:#f8fafc; padding:20px; border-radius:12px; }
+.dt-form-grid,.dt-detail-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:16px 0; }
+.dt-field.wide { grid-column:1/-1; }
+.dt-pill { display:inline-block; background:#f1f5f9; color:#475569; padding:5px 9px; border-radius:12px; font-size:12px; }
+.dt-pill.on { background:#dcfce7; color:#166534; }
+.dt-hint,.dt-error,.dt-success { border-radius:8px; padding:10px 12px; margin:10px 0; font-size:13px; overflow-wrap:anywhere; }
+.dt-hint { background:#eff6ff; color:#1e40af !important; }.dt-error { background:#fef2f2; color:#991b1b; }.dt-success { background:#f0fdf4; color:#166534; }
+.dt-pagination { margin:16px 0 0; color:#64748b; }
+.dt-progress { display:grid; gap:7px; padding:12px; border:1px solid #e2e8f0; background:white; border-radius:8px; font-size:13px; }
+.dt-progress-label { justify-content:space-between; }.dt-progress progress { width:100%; height:12px; accent-color:#0d9488; }.dt-progress small { color:#64748b; }
+.dt-manager td,.dt-manager th { padding:12px; }
+@media(max-width:700px) { .dt-form-grid,.dt-detail-grid { grid-template-columns:1fr; }.dt-editor {padding:12px;} .dt-filters select { flex:1 1 130px; } }

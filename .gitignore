@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.vercel/
+*.log
+# Supabase local CLI files and private SQL copies
+supabase/.temp/
+supabase/.branches/
+supabase/008_schedule_mail_job.local.sql
