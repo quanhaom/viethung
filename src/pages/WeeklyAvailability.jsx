@@ -1,0 +1,27 @@
+import React,{useEffect,useState} from 'react';
+import {db} from '../db.js';
+import {todayVN} from '../services/api.js';
+import {weekDays,addDays} from '../scheduler.js';
+import {loadSchedule} from '../services/scheduleApi.js';
+import {proposeWeek} from '../weeklyScheduler.js';
+import '../weekly.css';
+const nextWeek=()=>addDays(weekDays(todayVN())[0],7);
+const times=['07–12h','12–18h','18–24h'];
+function Slots({week,slots,setSlots,disabled}){return <div className="wa-grid"><b>Ngày</b>{times.map(t=><b key={t}>{t}</b>)}{weekDays(week).map((day,i)=><React.Fragment key={day}><span>{['T2','T3','T4','T5','T6','T7','CN'][i]} {day.slice(8)}/{day.slice(5,7)}</span>{times.map((t,j)=>{const n=i*3+j;return <button type="button" key={n} disabled={disabled} aria-pressed={slots.includes(n)} className={slots.includes(n)?'wa-selected':''} onClick={()=>setSlots(old=>old.includes(n)?old.filter(x=>x!==n):[...old,n])}>{slots.includes(n)?'Rảnh':'Bận'}</button>})}</React.Fragment>)}</div>}
+export default function WeeklyAvailability({profile}){
+ const teacher=profile.role==='teacher';
+ const [week,W]=useState(nextWeek),[data,D]=useState(null),[rows,R]=useState([]),[type,T]=useState('teacher'),[id,I]=useState(teacher?profile.teacher_id:''),[slots,S]=useState([]),[note,N]=useState(''),[msg,M]=useState(''),[busy,B]=useState(false),[draft,F]=useState([]),[max,X]=useState(3);
+ const deadline=addDays(week,-2)+'T12:00:00+07:00';
+ const locked=teacher&&Date.now()>=Date.parse(deadline);
+ async function refresh(){const q=await db.from('weekly_availability').select('*').eq('week_start',week);if(q.error)throw q.error;R(q.data);if(!teacher)D(await loadSchedule(week));}
+ useEffect(()=>{D(null);R([]);F([]);M('');refresh().catch(e=>M(e.message));},[week]);
+ const saved=rows.find(r=>r[type+'_id']===id);
+ useEffect(()=>{S(saved?.slots||[]);N(saved?.note||'');},[id,type,week,saved]);
+ async function save(){B(true);M('');try{const {error}=await db.rpc('save_week_availability',{p_week:week,p_teacher:type==='teacher'?id:null,p_student:type==='student'?id:null,p_slots:slots,p_note:note});if(error)throw error;await refresh();F([]);M('Đã lưu lịch rảnh.');}catch(e){M(e.message)}finally{B(false)}}
+ async function publish(){if(!window.confirm('Công bố lịch đề xuất và gửi thông báo lịch mới?'))return;B(true);try{const {error}=await db.rpc('publish_week',{p_week:week,p_rows:draft});if(error)throw error;F([]);await refresh();M('Đã công bố lịch tuần.');}catch(e){M(e.message)}finally{B(false)}}
+ const roster=(type==='teacher'?data?.teachers:data?.students)||[];
+ return <section className="panel"><h2>{teacher?'Đăng ký lịch dạy tuần sau':'Smart Schedule – cả tuần'}</h2><p>Hạn giáo viên đăng ký: {deadline.slice(0,10)} lúc 12:00 (giờ Việt Nam). Không đăng ký = không tự xếp.</p>{!teacher&&<div className="dt-actions"><label>Tuần bắt đầu <input type="date" value={week} onChange={e=>{if(e.target.value){W(weekDays(e.target.value)[0]);I('')}}}/></label><button className="dt-btn secondary" onClick={()=>{W(nextWeek());I('')}}>Tuần sau</button></div>}
+ {!teacher&&data&&<><p>Giáo viên đã đăng ký: {data.teachers.filter(t=>t.active&&rows.some(r=>r.teacher_id===t.id)).length}/{data.teachers.filter(t=>t.active).length} · Học viên đã nhập lịch: {data.students.filter(s=>s.active&&rows.some(r=>r.student_id===s.id)).length}</p><div className="dt-actions"><select value={type} onChange={e=>{T(e.target.value);I('')}}><option value="teacher">Giáo viên</option><option value="student">Học viên</option></select><select value={id} onChange={e=>I(e.target.value)}><option value="">Chọn hồ sơ</option>{roster.filter(r=>r.active).map(r=><option value={r.id} key={r.id}>{r.name}{rows.some(w=>w[type+'_id']===r.id)?' (đã nhập)':''}</option>)}</select></div></>}
+ {id&&<><Slots week={week} slots={slots} setSlots={S} disabled={busy||locked}/><p>{slots.length}/21 ca rảnh · {saved?'Đã có đăng ký':'Chưa đăng ký'}</p><label className="dt-field">Ghi chú / nguyện vọng<textarea maxLength={1000} value={note} disabled={locked||busy} onChange={e=>N(e.target.value)}/></label><button className="dt-btn" disabled={busy||locked} onClick={save}>{locked?'Đã hết hạn':'Lưu đăng ký'}</button></>}
+ {!teacher&&data&&<><hr/><h3>Đề xuất lịch cả tuần</h3><label>Ca tối đa mỗi học viên/tuần <input type="number" min="1" max="7" value={max} onChange={e=>X(Math.max(1,Math.min(7,Number(e.target.value)||1)))}/></label><div className="dt-actions"><button className="dt-btn" disabled={busy} onClick={()=>{const p=proposeWeek(data,week,rows,{maxStudent:max,today:todayVN()});F(p);M(p.length?`Đề xuất ${p.length} ca. Chưa công bố.`:'Không có ca phù hợp. Kiểm tra lịch rảnh và chỉ tiêu DAT.')}}>Tạo đề xuất 7 ngày</button><button className="dt-btn" disabled={busy||!draft.length} onClick={publish}>Công bố {draft.length} ca</button></div><div className="table-wrapper"><table><thead><tr>{['Ngày','Ca','Xe','Giáo viên','Học viên','Trạng thái'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{[...data.schedules.filter(r=>!r.cancelled),...draft].sort((a,b)=>a.day.localeCompare(b.day)||a.shift_id-b.shift_id).map((r,i)=><tr key={r.id||`draft-${i}`}><td>{r.day}</td><td>{r.shift_id}</td><td>{data.vehicles.find(v=>v.id===r.vehicle_id)?.plate}</td><td>{data.teachers.find(t=>t.id===r.teacher_id)?.name}</td><td>{data.students.find(s=>s.id===r.student_id)?.name}</td><td>{r.id?'Đã xếp':<button disabled={busy} onClick={()=>F(old=>old.filter(x=>x!==r))}>Bỏ đề xuất</button>}</td></tr>)}</tbody></table></div></>}{msg&&<p role="status">{msg}</p>}</section>
+}

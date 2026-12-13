@@ -25,7 +25,7 @@ export default function AuthGate({ children }) {
     async function load() {
       try {
         const { data, error } = await db.from('staff_profiles')
-          .select('id,name,role,active').eq('id', userId).maybeSingle();
+          .select('id,name,role,active,teacher_id').eq('id', userId).maybeSingle();
         if (cancelled) return;
         if (error) throw error;
         setProfileState({ userId, profile: data, error: '' });
